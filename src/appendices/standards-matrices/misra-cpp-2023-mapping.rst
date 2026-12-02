@@ -602,21 +602,6 @@ Table 2 – Guidelines additionally applicable in the presence of unsafe code
      -
      -
      - "memmove" and "memcpy" map to "std::ptr::copy" and "std::ptr::copy\_nonoverlapping" in rust. Both are unsafe. Non-trivially copyable types match to rust types that are !Unpin. "memcmp" is not provided by the rust std, but can be implemented by casting to a u8 slice. This has additional risk of UB if there is uninit memory in the buffer, which isn't mentioned in the Rule (only "unspecified" behaviour).
-   * - Rule 25.5.1
-     -
-     -
-     -
-     - The rust std doesn't provide any locale support. FFI is required to interact with the OS or C APIs therefore maps to unsafe.
-   * - Rule 25.5.2
-     -
-     -
-     -
-     - Rust std has no locale support. If this is required unsafe has to be used and this rule applies. std::env::var (getenv) returns a string, which is owned and can therefore be modified. errno can be checked from safe rust using std::io::Error::last\_os\_error. The std::io::Error struct implements display and can therefore be turned into a string. The rule doesn't apply to this. If the exact OS error string is required FFI and unsafe rust has to be used and this rule applies.
-   * - Rule 25.5.3
-     -
-     -
-     -
-     - Only getenv (std::env::var) is accessible from rust. It returns an owned string, therefore this part of the rule does not apply. For the other functions no equivalents are provided in the rust std. As they access system information (time zone, locale, errno) FFI and unsafe are required for use and the rules map to unsafe rust.
    * - Rule 28.6.3
      -
      -
@@ -970,6 +955,15 @@ Table 3 – Guidelines not currently applicable to Rust
        ``toupper``: ``char::to_uppercase``
 
        Equivalent functions in rust are safe. Missing functions are locale dependent which is not supported by the rust std.
+   * - Rule 25.5.1
+     -
+     - The rust std doesn't provide locale support.
+   * - Rule 25.5.2
+     -
+     - Rust std has no locale support. ``std::env::var`` (getenv equivalent) returns a owned string, which can be modified without risk of UB. errno can be checked from safe rust using ``std::io::Error::last_os_error``. ``std::io::Error`` implements ``Display`` and can therefore be turned into a string. The rule doesn't apply to this, as that string is owned and can be changed without risk of UB.
+   * - Rule 25.5.3
+     -
+     - Only getenv (``std::env::var``) is accessible from rust. It returns an owned string, which is not invalidated by another call to this function therefore this part of the rule does not apply. For the other functions no equivalents are provided in the rust std.
    * - Rule 26.3.1
      -
      - The rust standard library doesn't specialize the layout of the type Vec<bool>, like C++ does.
